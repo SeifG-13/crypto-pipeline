@@ -44,8 +44,8 @@ def create_spark_session():
         .appName("CryptoStreamProcessor") \
         .master("spark://spark-master:7077") \
         .config("spark.jars.packages", 
-                "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0,"
-                "com.datastax.spark:spark-cassandra-connector_2.12:3.4.1") \
+                "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3,"
+                "com.datastax.spark:spark-cassandra-connector_2.12:3.5.0") \
         .config("spark.cassandra.connection.host", CASSANDRA_HOST) \
         .config("spark.cassandra.connection.port", "9042") \
         .config("spark.cassandra.auth.username", "cassandra") \
@@ -258,18 +258,15 @@ def main():
     
     try:
         # 1. Create Spark session
-        spark = create_spark_session()
+        spark_conn = create_spark_session()
         
-        # 2. Setup Cassandra schema
-        create_cassandra_schema(spark)
+        # 2. Read from Kafka
+        spark_df = read_from_kafka(spark_conn)
         
-        # 3. Read from Kafka
-        kafka_df = read_from_kafka(spark)
+        # 3. Parse and Transform
+        transformed_df = parse_and_transform(spark_df)
         
-        # 4. Parse and Transform
-        transformed_df = parse_and_transform(kafka_df)
-        
-        # 5. Start streaming to Cassandra
+        # 4. Start streaming to Cassandra
         query = start_streaming(transformed_df)
         
         # Wait for termination
@@ -282,7 +279,7 @@ def main():
         raise
     finally:
         logger.info("🔚 Fin du processeur")
-
+        
 
 if __name__ == "__main__":
     main()
