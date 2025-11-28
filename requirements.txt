@@ -1,0 +1,20 @@
+# API & Web
+requests>=2.31.0
+
+# Kafka
+confluent-kafka>=2.3.0
+
+# PostgreSQL
+psycopg2-binary>=2.9.9
+
+# Cassandra
+cassandra-driver>=3.28.0
+
+# Spark (pour développement local)
+pyspark>=3.5.0
+
+# Data processing
+pandas>=2.0.0
+
+# Utilities
+python-dotenv>=1.0.0
